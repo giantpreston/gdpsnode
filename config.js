@@ -64,7 +64,7 @@ module.exports = {
     newsVersion: normalizeNewsVersion(env.NEWS_VERSION),
     motd: env.MOTD || 'A GDPSnode Private Server.',
     icon: env.ICON || 'https://raw.githubusercontent.com/Kingminer7/gdps-switcher/refs/heads/main/resources/gdlogo.png',
-    lang: env.LANG || 'js',
+    proglang: env.PROGLANG || 'js',
     dashboard: {
         path: normalizePath(env.DASHBOARD_PATH, '/dashboard'),
         user: env.DASHBOARD_USER || '',

@@ -28,7 +28,7 @@ At startup, `server.js` loads `.env` if present, then `config.js` normalizes con
 | `MAX_AUDIO_FILESIZE` | `100` | Maximum combined size of songs and SFX used by a level, in MiB. Applies to level uploads and the `getGJAudioFilesize.php` query endpoint; set to `0` to disallow audio. |
 | `MOTD` | `A GDPSnode Private Server.` | Message returned by the server for the GDPS Switcher mod. |
 | `ICON` | [Default GDPS Switcher Icon] | Server icon URL for GDPS Switcher in the format of an image. |
-| `LANG` | `js` | Advertises the server uses GDPSnode through the GDPS Switcher endpoint. This isn't part of the GDPS Switcher protocol, but is sent anyway by the server. |
+| `PROGLANG` | `js` | Advertises the server uses GDPSnode through the GDPS Switcher endpoint. This isn't part of the GDPS Switcher protocol, but is sent anyway by the server. |
 | `webhook` | Built-in placeholder URL | Optional Discord webhook target for server notifications. This key is lowercase in `.env.example` and in the loader. |
 
 ### Dashboard and proxy settings
