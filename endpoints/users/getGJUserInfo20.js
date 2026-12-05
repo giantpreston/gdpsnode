@@ -65,10 +65,11 @@ module.exports = {
                     AND tm.accountID != m.accountID
                     AND (m.status != 2 OR tm.messageID <= m.removedAtMessageID)
             `).get(targetAccountID);
+            const unreadLegacyMessageCount = db.prepare('SELECT COUNT(*) AS count FROM messages WHERE toAccountID = ? AND isNew = 1').get(targetAccountID);
             const newFriendshipCount = db.prepare('SELECT COUNT(*) as count FROM friendships WHERE (person1 = ? AND isNew2 = 1) OR (person2 = ? AND isNew1 = 1)').get(targetAccountID, targetAccountID);
             const unreadNotificationCount = db.prepare('SELECT COUNT(*) as count FROM notifications WHERE toAccountID = ? AND isNew = 1').get(targetAccountID);
 
-            appendix = `:38:${unreadThreadMessageCount.count}:39:${friendRequestCount.count}:40:${newFriendshipCount.count}:65:${unreadNotificationCount.count}`;
+            appendix = `:38:${unreadThreadMessageCount.count + unreadLegacyMessageCount.count}:39:${friendRequestCount.count}:40:${newFriendshipCount.count}:65:${unreadNotificationCount.count}`;
         } else if (accountID) {
             const incomingRequest = db.prepare('SELECT ID, comment, uploadDate FROM friendreqs WHERE accountID = ? AND toAccountID = ? AND ignored = 0').get(targetAccountID, accountID);
             if (incomingRequest) {
