@@ -87,8 +87,12 @@ module.exports = {
         if (hasMessageID && (type !== 8 || !Number.isSafeInteger(messageID) || messageID <= 0)) return res.send('-1');
         if (![3, 4, 7].includes(type) && hasSpecial) return res.send('-1');
 
-        const rawReasons = typeof body.reasons === 'string' ? body.reasons.split(',') : [];
-        if (rawReasons.length === 0 || rawReasons.some(reason => !/^\d+$/.test(reason))) return res.send('-1');
+        if (typeof body.reasons !== 'string' ||
+            body.reasons.length === 0 ||
+            body.reasons.length > allowedReasons[type].length * 2 - 1 ||
+            utils.numbercolon(body.reasons) !== body.reasons) return res.send('-1');
+        const rawReasons = body.reasons.split(',');
+        if (rawReasons.length > allowedReasons[type].length || rawReasons.some(reason => !/^\d+$/.test(reason))) return res.send('-1');
         const reasons = rawReasons.map(Number);
         if (reasons.some(reason => !allowedReasons[type].includes(reason))) return res.send('-1');
 

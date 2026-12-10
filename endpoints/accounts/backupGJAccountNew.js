@@ -17,8 +17,9 @@ module.exports = {
         const saveData = utils.remove(req.body?.saveData || '');
 
         // sanity checks
-        if (!accountId || !gjp2 || !saveData || !req.body.gameVersion || !req.body.binaryVersion || !req.body.udid || !req.body.uuid) return res.send('-1'); // cut off like 99% of the wrong reqsts
-        if (gjp2.length !== 40) return res.send('-5'); // the game doesn't say it (it just displays -5) but this means invalid login info, gjp2 is 40 chars always
+        if (!accountId) return res.send('-5');
+        if (!gjp2 || !saveData || !req.body.gameVersion || !req.body.binaryVersion || !req.body.udid || !req.body.uuid) return res.send('-1'); // cut off like 99% of the wrong reqsts
+        if (gjp2.length !== 40) return res.send('-2');
 
         // db checks
         const check = db.prepare('SELECT * FROM accounts WHERE accountID = ?');
@@ -60,7 +61,13 @@ module.exports = {
             const saveDataReplaced = decompressed.replace(/<k>GJA_002<\/k><s>.*?<\/s>/, '<k>GJA_002</k><s>password</s>');
             
             // recompress and re-encode
-            const compressed = await gzip(saveDataReplaced);
+            let compressed;
+            try {
+                compressed = await gzip(saveDataReplaced);
+            } catch (err) {
+                console.error(err);
+                return res.send('-6');
+            }
             let encodedSave = compressed.toString('base64')
                 .replace(/\+/g, '-')
                 .replace(/\//g, '_');
@@ -71,13 +78,18 @@ module.exports = {
             const profile = db.prepare('SELECT accountID FROM profiles WHERE accountID = ?').get(accountId);
             if (!profile) return res.send('-1');
 
-            db.transaction(() => {
-                const savedAccount = db.prepare('UPDATE accounts SET saveData = ? WHERE accountID = ?')
-                    .run(finalSaveData, accountId);
-                const savedProfile = db.prepare('UPDATE profiles SET orbs = ?, completedLvls = ? WHERE accountID = ?')
-                    .run(orbs, lvls, profile.accountID);
-                if (savedAccount.changes === 0 || savedProfile.changes === 0) throw new Error('Account backup was not fully applied');
-            })();
+            try {
+                db.transaction(() => {
+                    const savedAccount = db.prepare('UPDATE accounts SET saveData = ? WHERE accountID = ?')
+                        .run(finalSaveData, accountId);
+                    const savedProfile = db.prepare('UPDATE profiles SET orbs = ?, completedLvls = ? WHERE accountID = ?')
+                        .run(orbs, lvls, profile.accountID);
+                    if (savedAccount.changes === 0 || savedProfile.changes === 0) throw new Error('Account backup was not fully applied');
+                })();
+            } catch (err) {
+                console.error(err);
+                return res.send('-6');
+            }
 
             return res.send('1');
             
