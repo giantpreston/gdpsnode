@@ -163,6 +163,10 @@ module.exports = {
             conditions.push('objects > 9999'); // nice job github.com/Cvolton/GMDprivateServer/blob/master/incl/levels/getGJLevels.php (line 205)
             conditions.push('starStars = 0'); // typically only unrated lvls on magic
         }
+        if (type === 8) {
+            conditions.push('isSent = 1');
+            order = 'lastSent DESC'; // yay
+        }
         if (type === 10) {
             const levelIDs = String(str).split(',').map(Number).filter(n => !Number.isNaN(n));
             if (levelIDs.length > 0 && levelIDs.length <= 50) {
@@ -225,6 +229,14 @@ module.exports = {
                 params.push(...levelIDs);
             }
         }
+        if (type === 24) {
+            if (!accountID) return res.send('-1');
+
+            const profile = db.prepare('SELECT modLevel FROM profiles WHERE accountID = ?').get(accountID);
+            if (!profile || profile.modLevel !== 2) return res.send('-1');
+
+            conditions.push('levelID IN (SELECT targetID FROM reports WHERE type = 1)');
+        }   
         if (type === 25) {
             const listID = Number(str);
             if (!/^\d+$/.test(String(str)) || !Number.isSafeInteger(listID) || listID < 1) return res.send('-1');
@@ -266,6 +278,11 @@ module.exports = {
                 requestedLevelOrderParams.push(levelID);
                 return `WHEN ? THEN ${index}`;
             }).join(' ')} ELSE ${requestedLevelOrder.length} END`;
+        }
+        if (type === 29) {
+            // gd lite bonus (plat) levels!
+            conditions.push('levelLength = 5');
+            order = 'uploadDate DESC';
         }
         const hypeHour = Math.floor(Date.now() / 3600000);
         if (type === 31) {
