@@ -34,7 +34,7 @@ const { closeDB } = require('./database');
 const { reconcileLevelSchedule } = require('./levelSchedule');
 const soundlib = require("./soundlib")
 
-const VERSION = '6.1R'; // geometry dash ▣ ▲▲▲
+const VERSION = '6.2R'; // geometry dash ▣ ▲▲▲
 const VERSION_URL = 'https://raw.githubusercontent.com/giantpreston/gdpsnode/refs/heads/main/version.txt';
 
 async function checkForUpdates() {
