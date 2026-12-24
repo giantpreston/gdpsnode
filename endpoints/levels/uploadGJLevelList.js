@@ -62,7 +62,10 @@ module.exports = {
         const listID = parseInt(utils.number(body.listID), 10);
         const listName = utils.remove(body.listName);
         const listDesc = utils.remove(body.listDesc);
-        const difficulty = parseInt(utils.number(body.difficulty), 10);
+        const difficultyText = String(body.difficulty ?? '').trim();
+        const difficulty = /^-?\d+$/.test(difficultyText)
+            ? Number(difficultyText)
+            : NaN;
         const listVersion = parseInt(utils.number(body.listVersion), 10);
         const original = parseInt(utils.number(body.original), 10);
         const unlisted = parseInt(utils.number(body.unlisted), 10);
